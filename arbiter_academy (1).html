@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101c32"><title>ARBITER ACADEMY</title>
+<style>
+:root{--navy:#101c32;--blue:#245b9e;--bg:#f3f6fb;--ink:#17243a;--muted:#66758b;--line:#e1e7f0;--green:#16834a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:var(--navy);color:white;padding:18px max(18px,calc((100% - 1050px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-weight:850;letter-spacing:.04em}.brand small{display:block;color:#b9c9df;font-size:11px;font-weight:500;letter-spacing:.12em}
+nav{display:flex;gap:8px;flex-wrap:wrap}button,select{font:inherit}nav button{background:transparent;color:#dce7f5;border:1px solid #53647d;border-radius:9px;padding:8px 12px;cursor:pointer}
+main{max-width:1050px;margin:28px auto;padding:0 18px}.hero{background:linear-gradient(120deg,#132844,#245b9e);color:white;padding:32px;border-radius:20px;margin-bottom:22px}
+.hero h1{font-size:clamp(28px,5vw,44px);line-height:1.08;margin:8px 0}.hero p{color:#d8e6f7;max-width:620px}
+.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#b9d5f7;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}.card{background:white;border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 5px 18px #17243a08}
+.card h3{margin:4px 0 8px}.muted{color:var(--muted)}.sport{cursor:pointer;transition:.15s}.sport:hover{transform:translateY(-2px);border-color:#8baed9}.emoji{font-size:30px}
+.primary{background:var(--blue);color:white;border:0;border-radius:10px;padding:11px 16px;font-weight:700;cursor:pointer}.secondary{background:white;border:1px solid var(--line);border-radius:10px;padding:10px 14px;cursor:pointer}.primary:disabled{opacity:.45;cursor:not-allowed}
+select{padding:9px;border:1px solid var(--line);border-radius:9px;background:white}.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.hidden{display:none!important}.question{font-size:21px;font-weight:750;margin:18px 0}.option{display:flex;gap:10px;align-items:flex-start;padding:13px;border:1px solid var(--line);border-radius:11px;margin:9px 0;background:white;cursor:pointer}.option:has(input:checked){border-color:var(--blue);background:#eff6ff}
+.progress{height:8px;background:#e8edf5;border-radius:20px;overflow:hidden}.progress span{display:block;height:100%;background:#3985d5;width:0}
+.result{text-align:center;padding:24px}.grade{font-size:48px;font-weight:850;color:var(--green)}footer{text-align:center;color:var(--muted);padding:30px;font-size:13px}
+input[type=text],input[type=email],input[type=password]{width:100%;padding:11px;border:1px solid var(--line);border-radius:9px;margin:5px 0 12px}
+@media(max-width:600px){header{align-items:flex-start;flex-direction:column}.hero{padding:24px}.row .primary{width:100%}}
+</style></head>
+<body>
+<header><div class="brand">🏆 ARBITER ACADEMY<small>FORMACIÓN Y EVALUACIÓN ARBITRAL</small></div><nav><button onclick="goHome()">Inicio</button><button onclick="showTemario()">Temario</button><button onclick="showHistory()">Mis resultados</button></nav></header>
+<main>
+<section id="home">
+ <div class="hero"><div class="eyebrow">Aprende · Practica · Mejora</div><h1>Tu academia de arbitraje.</h1><p>Entrena tus conocimientos con cuestionarios, recibe tu nota al instante y revisa tus respuestas. Elige un deporte para empezar.</p><button class="primary" onclick="document.getElementById('sports').scrollIntoView({behavior:'smooth'})">Empezar a practicar ↓</button></div>
+ <div class="row"><div><h2>Elige tu deporte</h2><p class="muted">Más disciplinas se irán incorporando.</p></div></div>
+ <div class="grid" id="sports"></div>
+ <p class="muted" style="font-size:13px;margin-top:18px">Versión inicial de demostración. Las preguntas son material de práctica y deben revisarse contra el reglamento oficial vigente antes de usarse en formación federativa.</p>
+</section>
+<section id="temario" class="hidden">
+ <div class="hero"><div class="eyebrow">Aprende antes de examinarte</div><h1>Temario arbitral</h1><p>Estudia por deportes y módulos. Cada tema incluye objetivos y contenidos que podrás repasar antes de hacer los test.</p></div>
+ <div class="row"><div><h2>Selecciona una disciplina</h2><p class="muted">Temarios iniciales de formación.</p></div><select id="topicSport" onchange="renderTopics()"><option>Baloncesto</option><option>Fútbol</option><option>Voleibol</option></select></div>
+ <div id="topicList" class="grid"></div>
+ <div id="topicDetail" class="card hidden" style="margin-top:18px"></div>
+</section>
+<section id="exam" class="hidden"><div class="card">
+ <div class="row"><div><div class="eyebrow" style="color:#56769b">SIMULACRO DE ENTRENAMIENTO</div><h2 id="examTitle">Examen</h2></div><span class="muted" id="counter"></span></div>
+ <div class="progress"><span id="bar"></span></div><div class="question" id="question"></div><div id="options"></div><div id="feedback" class="card hidden" style="margin-top:14px;background:#f6f9fd"></div>
+ <div class="row" style="margin-top:18px"><button class="secondary" onclick="goHome()">Salir</button><button class="primary" id="action" disabled onclick="answerOrNext()">Corregir respuesta</button></div>
+ </div></section>
+<section id="result" class="hidden"><div class="card result"><div class="emoji">🏅</div><h2>Examen terminado</h2><div class="grade" id="grade"></div><h3 id="status"></h3><p id="summary" class="muted"></p><div class="row" style="justify-content:center;margin-top:20px"><button class="primary" onclick="goHome()">Volver al inicio</button><button class="secondary" onclick="retry()">Repetir examen</button></div></div></section>
+<section id="history" class="hidden"><h2>Mis resultados</h2><div id="historyList" class="grid"></div><button class="secondary" onclick="goHome()" style="margin-top:18px">Volver</button></section>
+</main><footer>ARBITER ACADEMY · Proyecto independiente de formación arbitral</footer>
+<script>
+const data={
+ "Baloncesto":{emoji:"🏀",qs:[
+ ["¿Cuánto tiempo tiene un equipo para realizar un lanzamiento a canasta?",["14 segundos","24 segundos","30 segundos","8 segundos"],1,"En las reglas FIBA, el equipo dispone de 24 segundos para intentar un lanzamiento que toque el aro."],
+ ["¿Con cuántas faltas personales queda excluido un jugador?",["3","4","5","6"],2,"En reglas FIBA, un jugador queda excluido al cometer cinco faltas."],
+ ["¿Cuánto tiempo tiene un equipo para pasar el balón de pista trasera a pista delantera?",["5 segundos","8 segundos","10 segundos","24 segundos"],1,"El equipo debe hacer que el balón pase a su pista delantera en 8 segundos."],
+ ["¿Qué ocurre cuando un jugador comete una violación de pasos?",["Saque para el equipo contrario","Falta técnica","Dos tiros libres","Se repite la jugada"],0,"La violación de pasos supone pérdida de posesión y saque para el adversario."],
+ ["¿Cuántos jugadores por equipo pueden estar en pista?",["4","5","6","7"],1,"En baloncesto FIBA juegan cinco jugadores por equipo en pista."]]},
+ "Fútbol":{emoji:"⚽",qs:[
+ ["¿Cuándo se considera que el balón ha salido del terreno de juego?",["Cuando toca la línea","Cuando cruza completamente la línea","Cuando lo toca un jugador","Cuando llega al banquillo"],1,"El balón está fuera cuando ha cruzado completamente la línea de banda o de meta."],
+ ["¿Estar en posición de fuera de juego es siempre una infracción?",["Sí, siempre","No, solo si interviene activamente en el juego","Solo dentro del área","Solo en un saque de banda"],1,"La posición de fuera de juego por sí sola no es infracción; debe intervenir activamente el jugador."],
+ ["¿Quién tiene autoridad para tomar decisiones durante el partido?",["El entrenador","El capitán","El árbitro","El delegado"],2,"El árbitro dirige el partido y aplica las Reglas de Juego."],
+ ["¿Puede marcarse gol directamente desde un saque de banda?",["Sí, siempre","No","Solo en propia puerta","Solo en el último minuto"],1,"No se puede marcar gol directamente desde un saque de banda."],
+ ["¿Qué debe hacer el árbitro si un jugador comete una infracción sancionable con tiro libre directo?",["Señalar tiro libre directo o penalti según el lugar","Saque de banda","Saque de esquina","Balón a tierra"],0,"Se concede tiro libre directo; si la infracción ocurre dentro del área penal propia, puede ser penalti."]]},
+ "Voleibol":{emoji:"🏐",qs:[["¿Cuántos jugadores por equipo están en pista?",["5","6","7","8"],1,"En voleibol de sala juegan seis jugadores por equipo."],["¿Cuántos toques puede dar un equipo antes de enviar el balón al otro campo, sin contar el bloqueo?",["2","3","4","5"],1,"Un equipo dispone de hasta tres toques, además del contacto de bloqueo."],["¿A cuántos puntos se juega normalmente un set (excepto el decisivo)?",["15","21","25","30"],2,"Los sets ordinarios se juegan a 25 puntos con diferencia de dos."],["¿Qué jugador lleva una camiseta de color diferente?",["Colocador","Líbero","Central","Opuesto"],1,"El líbero se distingue por llevar uniforme de color diferente."],["¿Se puede bloquear el saque del adversario?",["Sí","No","Solo el capitán","Solo el líbero"],1,"No está permitido bloquear el saque adversario." ]]}
+};
+let sport="",idx=0,chosen=null,checked=false,correct=0;
+function renderSports(){document.getElementById('sports').innerHTML=Object.entries(data).map(([name,d])=>`<div class="card sport" onclick="start('${name}')"><div class="emoji">${d.emoji}</div><h3>${name}</h3><p class="muted">5 preguntas · Nivel inicial</p><button class="secondary">Hacer examen →</button></div>`).join('')+["🤾 Balonmano","🎾 Tenis","🏉 Rugby","🏸 Bádminton","⚾ Béisbol"].map(x=>`<div class="card"><div class="emoji">${x.split(' ')[0]}</div><h3>${x.slice(2)}</h3><p class="muted">Próximamente</p></div>`).join('')}
+function section(id){['home','temario','exam','result','history'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id));window.scrollTo(0,0)}
+function goHome(){section('home')}
+function start(s){sport=s;idx=0;chosen=null;checked=false;correct=0;section('exam');renderQ()}
+function renderQ(){let q=data[sport].qs[idx];document.getElementById('examTitle').textContent='Examen de '+sport;document.getElementById('counter').textContent=`Pregunta ${idx+1} de ${data[sport].qs.length}`;document.getElementById('bar').style.width=((idx+1)/data[sport].qs.length*100)+'%';document.getElementById('question').textContent=q[0];document.getElementById('options').innerHTML=q[1].map((o,i)=>`<label class="option"><input type="radio" name="answer" value="${i}" onchange="chosen=${i};document.getElementById('action').disabled=false" ${checked?'disabled':''}> <span>${String.fromCharCode(65+i)}. ${o}</span></label>`).join('');document.getElementById('feedback').classList.add('hidden');document.getElementById('action').textContent='Corregir respuesta';document.getElementById('action').disabled=true;checked=false}
+function answerOrNext(){let q=data[sport].qs[idx],fb=document.getElementById('feedback'),btn=document.getElementById('action');if(!checked){if(chosen===null)return;if(chosen===q[2])correct++;checked=true;document.querySelectorAll('input[name=answer]').forEach(x=>x.disabled=true);fb.classList.remove('hidden');fb.innerHTML=`<strong>${chosen===q[2]?'✓ ¡Correcto!':'✕ Respuesta incorrecta'}</strong><p>${q[3]}</p><small>Respuesta correcta: ${q[1][q[2]]}</small>`;btn.textContent=idx===data[sport].qs.length-1?'Ver mi nota':'Siguiente pregunta';}else{if(idx<data[sport].qs.length-1){idx++;chosen=null;renderQ()}else finish()}}
+function finish(){let total=data[sport].qs.length,ten=correct/total*10,hundred=correct/total*100;document.getElementById('grade').textContent=ten.toFixed(1)+'/10 · '+Math.round(hundred)+'/100';document.getElementById('status').textContent=ten>=5?'APROBADO':'NECESITAS PRACTICAR';document.getElementById('summary').textContent=`${correct} aciertos de ${total} preguntas en ${sport}.`;let h=JSON.parse(localStorage.getItem('aaHistory')||'[]');h.unshift({sport,ten:ten.toFixed(1),hundred:Math.round(hundred),correct,total,date:new Date().toLocaleString('es-ES')});localStorage.setItem('aaHistory',JSON.stringify(h.slice(0,30)));section('result')}
+function retry(){start(sport)}
+
+const syllabi={
+ "Baloncesto":[
+  ["1. Funciones y mecánica arbitral","Conocer las responsabilidades del árbitro, la colaboración entre oficiales y la preparación antes, durante y después del partido.",["Funciones del árbitro principal y árbitros auxiliares.","Trabajo en equipo y comunicación con la mesa.","Señales, posición y desplazamientos.","Control del partido y gestión de situaciones difíciles."]],
+  ["2. Terreno de juego y equipamiento","Identificar la pista, sus líneas, zonas, canastas y el material necesario para disputar un encuentro.",["Dimensiones y líneas de la pista según el reglamento aplicable.","Zonas restringidas, línea de tres puntos y círculo central.","Balón, canastas, relojes y equipamiento de los jugadores.","Comprobaciones previas al partido."]],
+  ["3. Jugadores, sustituciones y entrenadores","Estudiar la composición de los equipos y los procedimientos administrativos del encuentro.",["Jugadores en pista y sustitutos.","Sustituciones y tiempos muertos.","Capitán, entrenador y acompañantes de equipo.","Uniformes y situaciones de jugador lesionado."]],
+  ["4. Violaciones","Distinguir las infracciones que provocan pérdida de la posesión del balón.",["Pasos y doble regate.","Balón fuera de banda y fondo.","Regla de 3, 5, 8 y 24 segundos.","Campo atrás e interferencias."]],
+  ["5. Faltas y penalizaciones","Aprender a reconocer contactos ilegales y conductas antideportivas.",["Falta personal y falta de equipo.","Falta en acción de tiro.","Falta técnica, antideportiva y descalificante.","Penalizaciones y administración de tiros libres."]],
+  ["6. Señales y procedimientos","Aplicar la comunicación arbitral de forma clara y ordenada.",["Señales oficiales de árbitros.","Señalización de número de jugador y tipo de falta.","Procedimiento de saque y tiros libres.","Comunicación con oficiales de mesa."]]
+ ],
+ "Fútbol":[
+  ["1. Funciones y autoridad del árbitro","Comprender la autoridad arbitral y las responsabilidades del equipo arbitral.",["Poderes y deberes del árbitro.","Árbitros asistentes y cuarto árbitro, cuando exista.","Preparación, informe y gestión del encuentro.","Ventaja y control disciplinario."]],
+  ["2. Terreno de juego y balón","Identificar las partes del campo y los requisitos del equipamiento.",["Líneas, áreas, porterías y banderines.","Balón y comprobaciones previas.","Equipamiento obligatorio y prohibido.","Seguridad del terreno de juego."]],
+  ["3. Duración y comienzo del partido","Estudiar el inicio, reanudaciones y finalización del encuentro.",["Periodos de juego y tiempo añadido.","Saque inicial y sorteo.","Balón en juego y fuera de juego.","Balón a tierra y otras reanudaciones."]],
+  ["4. Fuera de juego","Entender cuándo un jugador en posición de fuera de juego comete una infracción.",["Posición de fuera de juego.","Interferir en el juego o en un adversario.","Obtener ventaja de una posición.","Situaciones en las que no existe infracción de fuera de juego."]],
+  ["5. Faltas y conducta","Diferenciar las infracciones técnicas y disciplinarias.",["Tiro libre directo e indirecto.","Penalti.","Juego brusco, mano y otras infracciones.","Amonestaciones y expulsiones."]],
+  ["6. Señales y trabajo en equipo","Practicar la señalización y coordinación del equipo arbitral.",["Señales del árbitro.","Señales de los árbitros asistentes.","Comunicación y cooperación.","Gestión de conflictos y protestas."]]
+ ],
+ "Voleibol":[
+  ["1. Funciones del equipo arbitral","Conocer las tareas del primer árbitro, segundo árbitro, anotador y jueces de línea.",["Autoridad y responsabilidades.","Coordinación entre oficiales.","Señales oficiales.","Preparación del encuentro."]],
+  ["2. Campo y equipamiento","Reconocer el terreno de juego y el material reglamentario.",["Dimensiones y líneas del campo.","Red, antenas y postes.","Balón y uniformes.","Comprobaciones antes del partido."]],
+  ["3. Equipos y rotaciones","Comprender la formación de los equipos y el orden de rotación.",["Jugadores en pista y posiciones.","Orden de saque y rotación.","Sustituciones y líbero.","Fichas y alineaciones."]],
+  ["4. Juego y puntuación","Estudiar el desarrollo de una jugada y el sistema de puntuación.",["Toques por equipo.","Balón dentro y fuera.","Sets y set decisivo.","Faltas de posición y rotación."]],
+  ["5. Red, saque y ataque","Identificar las infracciones más habituales durante el juego.",["Ejecución del saque.","Faltas en la red.","Ataque y bloqueo.","Invasión y contactos con antenas."]],
+  ["6. Señales y gestión del partido","Aplicar los procedimientos arbitrales y comunicar las decisiones.",["Señales oficiales.","Autorización del saque.","Tiempos de descanso y sustituciones.","Conducta y sanciones."]]
+ ]
+};
+function showTemario(){document.getElementById('topicDetail').classList.add('hidden');renderTopics();section('temario')}
+function renderTopics(){let s=document.getElementById('topicSport').value;let done=JSON.parse(localStorage.getItem('aaTopics')||'{}');document.getElementById('topicList').innerHTML=syllabi[s].map((t,i)=>`<div class="card"><div class="eyebrow" style="color:#56769b">MÓDULO ${i+1}</div><h3>${t[0]}</h3><p class="muted">${t[1]}</p><div class="row"><small>${done[s+'-'+i]?'✓ Estudiado':'Pendiente'}</small><button class="secondary" onclick="openTopic('${s}',${i})">Estudiar tema →</button></div></div>`).join('')}
+function openTopic(s,i){let t=syllabi[s][i],done=JSON.parse(localStorage.getItem('aaTopics')||'{}');let d=document.getElementById('topicDetail');d.classList.remove('hidden');d.innerHTML=`<div class="eyebrow" style="color:#56769b">${s.toUpperCase()}</div><h2>${t[0]}</h2><p>${t[1]}</p><h3>Contenidos que debes aprender</h3><ul>${t[2].map(x=>`<li style="margin:8px 0">${x}</li>`).join('')}</ul><p class="muted" style="font-size:13px">Este es el índice de estudio inicial. Los contenidos detallados y sus ejemplos se ampliarán con el reglamento oficial correspondiente.</p><div class="row"><button class="secondary" onclick="document.getElementById('topicDetail').classList.add('hidden')">Cerrar tema</button><button class="primary" onclick="markTopic('${s}',${i})">${done[s+'-'+i]?'Marcar como pendiente':'Marcar como estudiado'}</button></div>`;d.scrollIntoView({behavior:'smooth',block:'start'})}
+function markTopic(s,i){let done=JSON.parse(localStorage.getItem('aaTopics')||'{}');done[s+'-'+i]=!done[s+'-'+i];localStorage.setItem('aaTopics',JSON.stringify(done));renderTopics();openTopic(s,i)}
+
+function showHistory(){let h=JSON.parse(localStorage.getItem('aaHistory')||'[]');document.getElementById('historyList').innerHTML=h.length?h.map(x=>`<div class="card"><h3>${data[x.sport]?.emoji||'📋'} ${x.sport}</h3><div class="grade" style="font-size:30px">${x.ten}/10</div><p>${x.hundred}/100 · ${x.correct}/${x.total} aciertos</p><small class="muted">${x.date}</small></div>`).join(''):'<p class="muted">Todavía no tienes exámenes guardados. ¡Haz tu primer simulacro!</p>';section('history')}
+renderSports();
+</script></body></html>
